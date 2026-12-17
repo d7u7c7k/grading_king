@@ -1,0 +1,12 @@
+{
+  "name": "grading-king",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node problems.test.js && node lan.test.js && node rooms.test.js && node load.test.js"
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4",
+    "ws": "^8.18.3"
+  }
+}
