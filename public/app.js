@@ -48,7 +48,7 @@
     var ws = new WebSocket(proto + '://' + location.host);
     state.ws = ws;
     ws.onopen = function () {
-      ws.send(JSON.stringify({ t: 'hello', name: nick.value.trim().slice(0, 12) }));
+      ws.send(JSON.stringify({ t: 'hello', name: state.name }));
       pending.splice(0).forEach(function (data) { ws.send(data); });
     };
     ws.onmessage = function (ev) { onMsg(JSON.parse(ev.data)); };
@@ -398,19 +398,49 @@
 
   document.getElementById('single-btn').addEventListener('click', startSingle);
   document.getElementById('again-btn').addEventListener('click', startSingle);
-  document.getElementById('multi-btn').addEventListener('click', function () {
+  var nickDialog = document.getElementById('nick-dialog');
+  var createDialog = document.getElementById('create-dialog');
+
+  function showName() {
+    document.getElementById('nick-show').textContent = state.name;
+  }
+
+  // enter: true when the dialog is the way into the multi screen
+  function askName(enter) {
+    nick.value = state.name;
+    nickDialog.dataset.enter = enter ? '1' : '';
+    nickDialog.showModal();
+    nick.select();
+  }
+
+  document.getElementById('multi-btn').addEventListener('click', function () { askName(true); });
+  document.getElementById('nick-change').addEventListener('click', function () { askName(false); });
+  document.getElementById('nick-cancel').addEventListener('click', function () {
+    nick.value = state.name;
+    nickDialog.close();
+  });
+  document.getElementById('nick-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (!nick.value.trim()) return;
     saveName();
-    connect();
-    show('multi');
-    renderRooms();
+    showName();
+    nickDialog.close();
+    if (nickDialog.dataset.enter) {
+      connect();
+      show('multi');
+      renderRooms();
+    }
   });
   document.getElementById('back-home').addEventListener('click', function () { show('home'); });
   document.getElementById('open-create').addEventListener('click', function () {
-    document.getElementById('create-form').classList.toggle('hidden');
+    var title = document.getElementById('create-title');
+    if (!title.value) title.value = (state.name + '의 방').slice(0, 24);
+    createDialog.showModal();
   });
+  document.getElementById('create-cancel').addEventListener('click', function () { createDialog.close(); });
   document.getElementById('create-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
-    saveName();
+    createDialog.close();
     connect();
     send({
       t: 'create',
@@ -457,7 +487,6 @@
   });
   document.getElementById('btn-o').addEventListener('click', function () { grade(true); });
   document.getElementById('btn-x').addEventListener('click', function () { grade(false); });
-  document.getElementById('nick').addEventListener('change', saveName);
 
   window.addEventListener('resize', function () {
     if (state.screen === 'play') renderStack(false);

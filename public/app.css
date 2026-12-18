@@ -149,3 +149,17 @@ input, select {
 .play .live li { padding: 5px 10px; gap: 6px; }
 .bar.hit { animation: hit .4s ease-out; }
 @keyframes hit { from { background: #b4332a; } }
+dialog {
+  border: none;
+  border-radius: 18px;
+  background: #f7f1e6;
+  color: #1c1915;
+  padding: 22px 20px;
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+dialog::backdrop { background: rgba(0,0,0,.6); }
+.who-row { margin: 0; color: #6d645b; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.who-row strong { color: #1c1915; font-size: 18px; }
+.who-row .text { text-decoration: underline; }

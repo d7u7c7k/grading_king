@@ -15,11 +15,13 @@
 
   // seconds lost per wrong answer in single play; multi takes a point instead
   var PENALTY_SECONDS = 2;
+  // points lost per wrong answer in multi play
+  var WRONG_POINTS = 3;
   // three-number problems start at the 50th
   var THREE_FROM = 49;
 
   function nextScore(score, right) {
-    return right ? score + 1 : Math.max(0, score - 1);
+    return right ? score + 1 : Math.max(0, score - WRONG_POINTS);
   }
 
   // highest score first; equal scores share a rank
@@ -89,5 +91,5 @@
     return { text: expression + ' = ' + shown, ok: shown === answer };
   }
 
-  return { makeProblems: makeProblems, nextScore: nextScore, rank: rank, PENALTY_SECONDS: PENALTY_SECONDS };
+  return { makeProblems: makeProblems, nextScore: nextScore, rank: rank, PENALTY_SECONDS: PENALTY_SECONDS, WRONG_POINTS: WRONG_POINTS };
 });

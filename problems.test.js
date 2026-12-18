@@ -37,8 +37,10 @@ makeProblems(123456, 400).forEach(function (item, i) {
 assert.ok(sawTrue && sawFalse && threeTerm && lateTimes);
 
 assert.strictEqual(grading.nextScore(0, true), 1);
-assert.strictEqual(grading.nextScore(3, false), 2);
+assert.strictEqual(grading.nextScore(5, false), 2);
+assert.strictEqual(grading.nextScore(2, false), 0);
 assert.strictEqual(grading.nextScore(0, false), 0);
+assert.strictEqual(grading.WRONG_POINTS, 3);
 assert.strictEqual(grading.PENALTY_SECONDS, 2);
 
 var ranked = grading.rank([{ id: 'a', score: 2 }, { id: 'b', score: 5 }, { id: 'c', score: 2 }, { id: 'd', score: 0 }]);

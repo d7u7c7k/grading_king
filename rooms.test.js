@@ -119,9 +119,17 @@ function connectRetry(name, left) {
   var me = scores.players.find(function (p) { return p.id === scores.you; });
   if (me.o !== 1 || me.x !== 0 || me.score !== 1) throw new Error('score ' + JSON.stringify(me));
   pub.ws.send(JSON.stringify({ t: 'answer', ok: !problems[1].ok }));
-  var after = await pub.next(function (m) { return m.t === 'scores' && m.yourIndex === 2; });
+  pub.ws.send(JSON.stringify({ t: 'answer', ok: problems[2].ok }));
+  await pub.next(function (m) { return m.t === 'scores' && m.yourIndex === 3; });
+  pub.ws.send(JSON.stringify({ t: 'answer', ok: problems[3].ok }));
+  pub.ws.send(JSON.stringify({ t: 'answer', ok: problems[4].ok }));
+  var four = await pub.next(function (m) { return m.t === 'scores' && m.yourIndex === 5; });
+  me = four.players.find(function (p) { return p.id === four.you; });
+  if (me.score !== 3) throw new Error('three right ' + JSON.stringify(me));
+  pub.ws.send(JSON.stringify({ t: 'answer', ok: !problems[5].ok }));
+  var after = await pub.next(function (m) { return m.t === 'scores' && m.yourIndex === 6; });
   me = after.players.find(function (p) { return p.id === after.you; });
-  if (me.x !== 1 || me.score !== 0) throw new Error('penalty ' + JSON.stringify(me));
+  if (me.x !== 2 || me.score !== 0) throw new Error('penalty ' + JSON.stringify(me));
 
   console.log('rooms ok');
   host.ws.close();

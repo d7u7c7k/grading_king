@@ -34,9 +34,31 @@
     <div class="sheet menu">
       <button id="back-home" class="text" type="button">메인</button>
       <h2>멀티 플레이</h2>
-      <label>닉네임 <input id="nick" maxlength="12" autocomplete="nickname"></label>
+      <p class="who-row">닉네임 <strong id="nick-show"></strong> <button id="nick-change" class="text" type="button">바꾸기</button></p>
       <button id="open-create" class="go" type="button">방 만들기</button>
-      <form id="create-form" class="panel hidden">
+      <h3>공개방</h3>
+      <div id="room-list"></div>
+      <form id="code-form" class="panel">
+        <label>초대 코드 <input id="join-code" maxlength="4" autocapitalize="characters"></label>
+        <label>비밀번호 <input id="join-password" type="password" maxlength="16" placeholder="없으면 비움"></label>
+        <button class="go alt" type="submit">코드로 입장</button>
+      </form>
+    </div>
+  </section>
+
+  <dialog id="nick-dialog">
+    <form id="nick-form" class="panel">
+      <h2>닉네임</h2>
+      <p class="hint">방에서 다른 사람에게 보이는 이름이야</p>
+      <input id="nick" maxlength="12" autocomplete="nickname" aria-label="닉네임" required>
+      <button class="go" type="submit">확인</button>
+      <button id="nick-cancel" class="go alt" type="button">취소</button>
+    </form>
+  </dialog>
+
+  <dialog id="create-dialog">
+    <form id="create-form" class="panel">
+      <h2>방 만들기</h2>
         <label>방 제목 <input id="create-title" maxlength="24" required></label>
         <label>플레이 시간
           <select id="create-seconds">
@@ -55,16 +77,9 @@
         <label class="check"><input id="create-listed" type="checkbox" checked> 공개방</label>
         <label>비밀번호 <input id="create-password" type="password" maxlength="16" placeholder="없으면 비움"></label>
         <button class="go" type="submit">이 설정으로 만들기</button>
-      </form>
-      <h3>공개방</h3>
-      <div id="room-list"></div>
-      <form id="code-form" class="panel">
-        <label>초대 코드 <input id="join-code" maxlength="4" autocapitalize="characters"></label>
-        <label>비밀번호 <input id="join-password" type="password" maxlength="16" placeholder="없으면 비움"></label>
-        <button class="go alt" type="submit">코드로 입장</button>
-      </form>
-    </div>
-  </section>
+        <button id="create-cancel" class="go alt" type="button">취소</button>
+    </form>
+  </dialog>
 
   <section id="lobby" class="screen hidden">
     <div class="sheet menu">
