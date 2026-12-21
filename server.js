@@ -19,6 +19,8 @@ var TYPES = {
   '.svg': 'image/svg+xml'
 };
 var TIMES = [30, 45, 60, 90];
+// tests shorten a game by this factor
+var TIME_SCALE = Number(process.env.TIME_SCALE) || 1;
 var rooms = new Map();
 var clients = new Map();
 
@@ -123,13 +125,17 @@ function broadcastScores(room) {
   });
 }
 
+function broadcastEnd(room) {
+  room.players.forEach(function (p) {
+    send(p.ws, { t: 'end', room: roomView(room, p.id) });
+  });
+}
+
 function endRoom(room) {
   if (!room || room.status !== 'playing') return;
   room.status = 'done';
   clearTimeout(room.timer);
-  room.players.forEach(function (p) {
-    send(p.ws, { t: 'end', room: roomView(room, p.id) });
-  });
+  broadcastEnd(room);
 }
 
 function leave(ws) {
@@ -144,7 +150,9 @@ function leave(ws) {
     rooms.delete(room.code);
   } else {
     if (room.hostId === client.id) room.hostId = room.players[0].id;
+    // a lobby screen would be a dead end after a game: stay on the result
     if (room.status === 'playing') broadcastScores(room);
+    else if (room.status === 'done') broadcastEnd(room);
     else broadcastRoom(room);
   }
   broadcastList();
@@ -271,7 +279,7 @@ function onMessage(ws, raw) {
       });
     });
     clearTimeout(here.room.timer);
-    here.room.timer = setTimeout(function () { endRoom(here.room); }, here.room.seconds * 1000);
+    here.room.timer = setTimeout(function () { endRoom(here.room); }, here.room.seconds * 1000 / TIME_SCALE);
     broadcastList();
     return;
   }
@@ -279,7 +287,7 @@ function onMessage(ws, raw) {
   if (msg.t === 'answer') {
     var room = here.room;
     if (room.status !== 'playing') return;
-    if (Date.now() > room.startedAt + room.seconds * 1000) return endRoom(room);
+    if (Date.now() > room.startedAt + room.seconds * 1000 / TIME_SCALE) return endRoom(room);
     var problem = room.problems[here.player.index];
     if (!problem) return;
     var right = (msg.ok === true) === problem.ok;

@@ -200,6 +200,8 @@
     state.lobby = null;
     show('play');
     document.getElementById('live-scores').classList.toggle('hidden', !multi);
+    clearEffects();
+    showTime(state.play.endsAt - now());
     renderHud();
     renderStack(false);
     renderLive();
@@ -207,11 +209,20 @@
     state.raf = requestAnimationFrame(tick);
   }
 
+  // whole seconds left, as a number next to the bar
+  function showTime(left) {
+    var secs = Math.max(0, Math.ceil(left / 1000));
+    var el = document.getElementById('time-left');
+    if (el.textContent !== String(secs)) el.textContent = String(secs);
+    el.parentNode.classList.toggle('low', secs <= 10);
+  }
+
   function tick() {
     if (!state.play || state.screen !== 'play') return;
     var left = state.play.endsAt - now();
     var ratio = Math.max(0, left / (state.play.seconds * 1000));
     document.getElementById('bar-fill').style.transform = 'scaleX(' + ratio + ')';
+    showTime(left);
     if (left <= 0) return finishLocal();
     state.raf = requestAnimationFrame(tick);
   }
@@ -272,11 +283,13 @@
     if (now() >= play.endsAt) return finishLocal();
     var item = play.problems[play.index];
     if (!item) return;
+    var right = sayOk === item.ok;
     var stack = document.getElementById('stack');
     var top = stack.querySelector('.card:not(.ghost)');
     if (top) {
       var ghost = top.cloneNode(true);
       ghost.classList.add('ghost');
+      if (!right) ghost.classList.add('bad');
       ghost.style.transition = 'none';
       ghost.insertAdjacentHTML('beforeend', sayOk ? CIRCLE : CROSS);
       stack.appendChild(ghost);
@@ -285,12 +298,15 @@
       setTimeout(function () { if (ghost.isConnected) ghost.remove(); }, 240);
       top.remove();
     }
-    var right = sayOk === item.ok;
+    var before = play.score;
     if (right) play.o += 1;
     else play.x += 1;
     play.score = Grading.nextScore(play.score, right);
     play.index += 1;
-    if (!right && !play.multi) penalize();
+    if (!right) {
+      if (play.multi) wrong(play.score < before ? '-' + (before - play.score) + '점' : '틀림');
+      else wrong('-' + Grading.PENALTY_SECONDS + '초');
+    }
     if (play.multi) {
       play.players.forEach(function (p) {
         if (p.id === play.you) p.score = play.score;
@@ -302,12 +318,38 @@
     renderLive();
   }
 
-  function penalize() {
-    state.play.endsAt -= Grading.PENALTY_SECONDS * 1000;
-    var bar = document.querySelector('.bar');
-    bar.classList.remove('hit');
-    void bar.offsetWidth;
-    bar.classList.add('hit');
+  // restart a css animation that may still be running
+  function replay(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  function clearEffects() {
+    ['.sheet.play', '#flash', '#penalty', '.hud'].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      el.classList.remove('shake', 'on', 'hit');
+    });
+    document.querySelector('.bar').classList.remove('hit');
+  }
+
+  // a wrong answer: shake, red flash, a big label, and a buzz on phones
+  function wrong(label) {
+    var play = state.play;
+    if (!play.multi) {
+      play.endsAt -= Grading.PENALTY_SECONDS * 1000;
+      showTime(play.endsAt - now());
+      replay(document.querySelector('.bar'), 'hit');
+      replay(document.querySelector('.hud'), 'hit');
+    } else {
+      replay(document.getElementById('standing'), 'hit');
+    }
+    replay(document.querySelector('.sheet.play'), 'shake');
+    replay(document.getElementById('flash'), 'on');
+    var text = document.getElementById('penalty');
+    text.textContent = label;
+    replay(text, 'on');
+    if (navigator.vibrate) navigator.vibrate(160);
   }
 
   function rankLine(p) {

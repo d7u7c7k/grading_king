@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node problems.test.js && node lan.test.js && node rooms.test.js && node load.test.js"
+    "test": "node problems.test.js && node lan.test.js && node rooms.test.js && node load.test.js && node rematch.test.js"
   },
   "dependencies": {
     "qrcode-generator": "^2.0.4",
